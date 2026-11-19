@@ -7,9 +7,9 @@
 #define MAX_LINE 1024
 #define MAX_ARGS 16
 
-int ParseCommand; 
 
-int __cdecl ParseCommand(char *line, char *args[], int limit)
+
+static __cdecl parse_command_impl(char *line, char *args[], int limit)
 {
     int count = 0;
     char *readp = line;
@@ -43,9 +43,9 @@ int __cdecl ParseCommand(char *line, char *args[], int limit)
     return count;
 }
 
-__declspec(dllexport) int __stdcall ParseCommand(char *line, char *args[], int limit)
+__declspec(dllexport) int __cdecl ParseCommand(char *line, char *args[], int limit)
 {
-    return ParseCommand(line, args, limit);
+    return parse_command_impl(line, args, limit);
 }
 
 static int approved_verb(const char *verb)
@@ -90,7 +90,7 @@ static int append_token(char *out, size_t capacity, const char *token)
     return 1;
 }
 
-static int ExecuteCommand;
+
 
 static int __cdecl ExecuteCommand(const char *windows_verb, const char *const args[], int argc)
 {
@@ -106,7 +106,7 @@ static int __cdecl ExecuteCommand(const char *windows_verb, const char *const ar
         puts("Invalid command.");
         return 1;
     }
-    strcpy(command, windows_verb);
+    strcpy_s(command, sizeof(command),windows_verb);
     for (i = 0; i < argc; ++i) {
         if (!safe_argument(args[i]) ||
             !append_token(command, sizeof(command), args[i])) {
